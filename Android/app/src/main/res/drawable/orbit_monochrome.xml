@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A single alpha mask. Both theme colors are supplied by the launcher. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M29.3 62.1 A26 26 0 0 1 66 30.93 C51 33.4 35.6 46 29.3 62.1 Z
+                          M78.7 45.9 A26 26 0 0 1 42 77.07 C57 74.6 72.4 62 78.7 45.9 Z
+                          M34 68 C30 56.8 56 33 68 36 C53 39 52 68 34 68 Z
+                          M74 40 C78 51.2 52 75 40 72 C55 69 56 40 74 40 Z" />
+</vector>

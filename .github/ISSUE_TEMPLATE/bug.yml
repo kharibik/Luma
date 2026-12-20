@@ -1,0 +1,38 @@
+name: Ошибка в Luma
+description: Сообщить о воспроизводимой проблеме
+title: "[Ошибка] "
+body:
+  - type: markdown
+    attributes:
+      value: "Перед отправкой удалите личные данные. Для уязвимостей используйте SECURITY.md."
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Вариант Luma
+      multiple: true
+      options:
+        - Windows
+        - Android WebView
+        - Android GeckoView
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Версии Luma, ОС и движка
+      placeholder: Luma 2.1, Android 17, GeckoView 162
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести
+      description: Укажите последовательность действий и активные расширения.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Какой результат ожидался и что произошло
+    validations:
+      required: true

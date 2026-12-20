@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' version '9.3.2' }
+def abi = providers.gradleProperty('abi').getOrElse('arm64-v8a')
+android {
+    namespace 'io.luma.glass'
+    compileSdk 37
+    compileSdkMinor 2
+    buildToolsVersion '37.0.0'
+    defaultConfig {
+        applicationId 'io.luma.glass'
+        minSdk 33
+        targetSdk 37
+        versionCode 4
+        versionName '2.1'
+    }
+    flavorDimensions += 'engine'
+    productFlavors {
+        gecko {
+            dimension 'engine'
+            ndk { abiFilters.add(abi) }
+        }
+        webview {
+            dimension 'engine'
+            applicationIdSuffix '.webview'
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled false } }
+    packaging { jniLibs { useLegacyPackaging = true }; resources { excludes += ['META-INF/DEPENDENCIES','META-INF/INDEX.LIST'] } }
+    lint { checkReleaseBuilds false }
+}
+dependencies {
+    webviewImplementation 'androidx.webkit:webkit:1.18.0'
+    geckoImplementation "org.mozilla.geckoview:geckoview-${abi}:162.0.20261214154921"
+}
+
+

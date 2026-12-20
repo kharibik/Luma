@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="glass" x1=".2" y1="0" x2=".8" y2="1">
+ <stop stop-color="#f8ffff"/><stop offset=".18" stop-color="#9dfbff"/><stop offset=".46" stop-color="#388ffc"/><stop offset=".72" stop-color="#6747ed"/><stop offset="1" stop-color="#d790fc"/>
+</linearGradient>
+<linearGradient id="sheen" x1=".24" y1=".09" x2=".85" y2=".82">
+<stop stop-color="#ffffff"/><stop offset=".48" stop-color="#76e3ff"/><stop offset=".71" stop-color="#d2edff"/><stop offset="1" stop-color="#ffa1ff"/>
+</linearGradient>
+<linearGradient id="inner" x1="0" y1=".75" x2="1" y2=".25"><stop stop-color="#2ff4ff"/><stop offset=".46" stop-color="#4687fc"/><stop offset="1" stop-color="#dbb6ff"/></linearGradient>
+</defs>
+<circle cx="128" cy="128" r="118" fill="url(#glass)" stroke="url(#sheen)" stroke-width="5"/>
+<path d="M37 200C24 178 38 138 77 95 120 48 183 15 213 49 239 77 209 140 169 180 119 231 63 237 37 200Z" fill="#2226a4"/>
+<path d="M39 202C27 180 40 136 83 92 126 48 184 24 211 48 179 28 154 73 143 108 126 165 80 239 39 202Z" fill="url(#inner)"/>
+<path d="M43 204C70 221 103 184 123 135 145 77 170 29 206 45 234 58 227 114 173 173 122 227 67 237 43 204Z" fill="url(#sheen)"/>
+<path d="M59 199C94 194 111 164 129 119 150 66 176 38 201 48 161 55 176 177 59 199Z" fill="#ffffff" fill-opacity=".72"/>
+<path d="M30 133C40 52 115 13 171 30 88 34 58 85 30 133Z" fill="white" fill-opacity=".86"/>
+</svg>

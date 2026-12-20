@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Luma</title>
+<link rel="stylesheet" href="app.css">
+<script defer src="icons.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<div id="sky"></div><div id="shade"></div>
+<div id="safe">
+ <main id="start">
+  <header><span class="brand"><img alt="" src="mark.svg">Luma<span id="engineName"></span></span><button id="store" aria-label="Расширения" data-i="store"></button><button aria-label="Настроить" class="glass" id="settings" data-i="sliders"></button></header>
+  <div id="clock"><time id="time"></time><div id="date"></div></div>
+  <div class="glass" id="search">
+   <button id="engines" aria-label="Поисковая система"></button>
+   <button id="query">Поиск или адрес сайта</button>
+   <button id="go" class="bubble" data-i="right" aria-label="Поиск"></button>
+  </div>
+  <div id="pins"></div>
+ </main>
+ <div id="error" hidden><div class="glass"><span data-i="globe"></span><h2>Сайт недоступен</h2><p></p><button class="pill" id="retry">Повторить</button></div></div>
+ <div id="bar">
+  <div id="addressrow" hidden>
+   <div id="line"></div>
+   <div class="glass" id="omnibox">
+    <button id="refresh" data-i="reload" aria-label="Обновить"></button>
+    <button id="address"><span id="scheme"></span><span class="cut" id="domain"></span></button>
+    <button id="star" data-i="star" aria-label="Закладка"></button>
+   </div>
+  </div>
+  <nav class="glass" id="dock">
+   <button data-i="left" id="back" aria-label="Назад"></button>
+   <button data-i="home" id="home" aria-label="Домой"></button>
+   <button id="plus" aria-label="Новая вкладка"><span class="bubble" data-i="plus"></span></button>
+   <button id="tabs" aria-label="Вкладки"><span id="count">1</span></button>
+   <button id="menu" data-i="more" aria-label="Меню"></button>
+  </nav>
+ </div>
+</div>
+<div id="modal" hidden><section id="sheet" class="glass">
+ <div class="grip"></div>
+ <div id="heading"><span id="sheetIcon"></span><h2 id="title"></h2><button id="close" class="bubble" aria-label="Закрыть" data-i="close"></button></div>
+ <div id="inside"></div>
+</section></div>
+<div id="toast" hidden></div>
+</body></html>

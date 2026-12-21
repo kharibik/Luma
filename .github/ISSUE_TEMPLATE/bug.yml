@@ -20,7 +20,7 @@ body:
     id: versions
     attributes:
       label: Версии Luma, ОС и движка
-      placeholder: Luma 2.1, Android 17, GeckoView 162
+      placeholder: Luma 2.2, Android 17, GeckoView 162
     validations:
       required: true
   - type: textarea

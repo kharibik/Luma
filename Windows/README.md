@@ -1,4 +1,6 @@
-# Luma 2.0 для Windows x64
+# Luma 2.2 для Windows x64
+
+Для сборки сохраните папку [Motion](../Motion/README.md) рядом с папкой Windows. Она содержит общий модуль ввода и анимаций.
 
 Запустите Luma.exe двойным щелчком. Установка и права администратора не нужны. Приложение использует .NET Framework 4.8 и установленный Microsoft Edge WebView2 Runtime. Проверено на Windows 11 x64. Встроенный Chromium предоставляется WebView2.
 

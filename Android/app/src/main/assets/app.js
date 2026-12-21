@@ -17,11 +17,11 @@ const engines=['Google','Яндекс','DuckDuckGo'];
 const initial=[['YouTube','https://www.youtube.com/'],['Telegram','https://web.telegram.org/'],['VK','https://vk.com/']].map(([title,url])=>({title,url}));
 let P={engine:'Google',pins:initial.slice(),bookmarks:[],history:[],clock:true,links:true,custom:false,glass:17,dim:8};
 let isWebView=false,webVersion='';
-let S={id:0,tabs:[],url:'',title:'',home:true,dark:true,filter:true},port=null,layer='',hasPicture=false,edit=-1,timer,stamp=Date.now();
+let S={id:0,tabs:[],url:'',title:'',home:true,dark:true,filter:true},port=null,layer='',hasPicture=false,edit=-1,stamp=Date.now();
 const panel=$('inside');
 function send(cmd,value='',id=0){if(port)port.postMessage(JSON.stringify({cmd,value,id,engine:P.engine}))}
 function save(){send('save',JSON.stringify(P))}
-function toast(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2100)}
+function toast(s){material.notify(s,2400)}
 function clock(){
  const d=new Date();let date=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
  $('time').textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});$('date').textContent=date[0].toUpperCase()+date.slice(1);
@@ -49,8 +49,15 @@ function preferences(){
  });
 }
 function progress(n){
- S.progress=n;$('line').style.width=(n<100?n:0)+'%';$('refresh').replaceChildren(icon(n<100?'close':'reload'));
- $('refresh').setAttribute('aria-label',n<100?'Остановить':'Обновить');
+ const busy=n<100, line=$('line');
+ S.progress=n;
+ line.classList.toggle('busy',busy);
+ line.style.transform='scaleX('+(busy?Math.max(0,n)/100:1)+')';
+ const label=busy?'Остановить':'Обновить';
+ if($('refresh').getAttribute('aria-label')!==label){
+  $('refresh').replaceChildren(icon(busy?'close':'reload'));
+  $('refresh').setAttribute('aria-label',label);
+ }
 }
 function star(){$('star').classList.toggle('saved',P.bookmarks.some(a=>a.url===S.url))}
 function update(m){
@@ -65,15 +72,20 @@ function update(m){
 const titles={about:['info','О браузере'],store:['store','Расширения'],sync:['sync','Синхронизация'],search:['search','Поиск'],settings:['sliders','Настройки'],tabs:['tabs','Вкладки'],history:['history','История'],bookmarks:['bookmark','Закладки'],edit:['edit','Быстрая ссылка'],menu:['more','Меню'],engines:['search','Поисковая система'],links:['home','Быстрые ссылки']};
 function close(notify=true){
  if(!layer)return;
- document.activeElement?.blur();layer='';$('modal').hidden=true;panel.replaceChildren();
- if(notify)send('overlay');
+ document.activeElement?.blur();layer='';
+ material.close(()=>{
+  panel.replaceChildren();
+  if(notify)send('overlay');
+ });
 }
 function show(k){
  if(!titles[k])return;
+ const changing=!!layer;
+ material.prepare(changing);
  layer=k;send('overlay',k);
  $('title').textContent=titles[k][1];$('sheetIcon').replaceChildren(icon(titles[k][0]));
- panel.replaceChildren();panel.scrollTop=0;$('modal').hidden=false;
- if(k==='tabs')panel.append(el('div','note','Вкладки открываются…'));
+ panel.replaceChildren();panel.scrollTop=0;
+ if(k==='tabs')renderTabs();
  featureSheet(k);
  if(k==='menu'){
   panel.append(row('secret','Инкогнито',()=>send('private')),row('store',titles.store[1],()=>show('store')),row('sync','Синхронизация',()=>show('sync'),'Wi-Fi'),hr());
@@ -92,19 +104,48 @@ function show(k){
  if(k==='settings')settings();if(k==='about')about();
  if(k==='history'||k==='bookmarks'||k==='links')library(k);
  if(k==='search')search();
+ if(k!=='edit')material.open(changing);
+ return changing;
 }
 function renderTabs(){
- const list=el('div','grid');
- for(const t of S.tabs){
-  const card=el('div','card'+(S.id===t.id?' current':''));
-  const b=button('',t.title,()=>send('switch','',t.id),'view');
-  let cover=el('div','cover'+(t.url?'':' home'));
-  if(t.incognito){cover.classList.remove('home');cover.append(icon('secret'))}else if(t.url&&t.shot){cover=img('thumb/'+t.id+'?'+Date.now());cover.className='cover'}
-  else if(t.url)cover.append(icon('globe'));else cover.append(img('mark.svg'));
-  b.append(cover,el('span','cut',t.title||host(t.url)));
-  card.append(b,button('close','Закрыть вкладку',()=>send('closeTab','',t.id),'x'));list.append(card);
+ let list=panel.querySelector('.grid');
+ if(!list){
+  list=el('div','grid');
+  panel.append(list,row('plus','Новая вкладка',()=>send('new')));
  }
- panel.replaceChildren(list,row('plus','Новая вкладка',()=>send('new')));
+ const prior=new Map([...list.children].map(node=>[node.dataset.id,node]));
+ const changed=prior.size!==S.tabs.length||S.tabs.some((t,i)=>list.children[i]?.dataset.id!==String(t.id));
+ const before=changed?new Map([...list.children].map(card=>[card,card.getBoundingClientRect()])):null;
+ S.tabs.forEach((t,index)=>{
+  const id=String(t.id);
+  let card=prior.get(id);
+  if(!card){
+   card=el('div','card');card.dataset.id=id;
+   const b=button('',t.title,()=>send('switch','',t.id),'view');
+   b.append(el('div','cover'),el('span','cut'));
+   card.append(b,button('close','Закрыть вкладку',()=>send('closeTab','',t.id),'x'));
+  }
+  prior.delete(id);
+  card.classList.toggle('current',S.id===t.id);
+  const control=card.firstElementChild,title=t.title||host(t.url);
+  const caption=control.querySelector('.cut');
+  if(caption.textContent!==title){
+   caption.textContent=title;control.setAttribute('aria-label',title);
+  }
+  const coverKey=JSON.stringify([t.incognito,t.url,!!t.shot]);
+  if(card.coverKey!==coverKey){
+   card.coverKey=coverKey;
+   let cover=el('div','cover');
+   if(t.incognito)cover.append(icon('secret'));
+   else if(t.url&&t.shot){cover=img('thumb/'+t.id+'?'+Date.now());cover.className='cover'}
+   else if(t.url)cover.append(icon('globe'));
+   else{cover.classList.add('home');cover.append(img('mark.svg'))}
+   control.firstElementChild.replaceWith(cover);
+  }
+  if(list.children[index]!==card)list.insertBefore(card,list.children[index]||null);
+ });
+ for(const card of prior.values())card.remove();
+ if(changed)material.cards(list,before);
 }
 function field(name,v=''){
  const f=el('input');f.type='text';f.autocomplete='off';f.autocapitalize='off';f.spellcheck=false;f.placeholder=name;f.value=v;f.setAttribute('aria-label',name);return f;
@@ -126,13 +167,14 @@ function search(){
  form.append(line);panel.append(form,results);fill();focus(input);
 }
 function editPin(i){
- const item=P.pins[i];edit=i;show('edit');$('title').textContent=item?'Изменить ссылку':'Добавить сайт';
+ const item=P.pins[i];edit=i;const changing=show('edit');$('title').textContent=item?'Изменить ссылку':'Добавить сайт';
  const form=el('form'),name=field('Название',item?.title),url=field('Адрес сайта',item?.url);
  name.id='name';name.maxLength=32;url.maxLength=2500;url.inputMode='url';url.required=true;
  const opts=el('div','pair'),saveBtn=pill('Сохранить',null,'primary');saveBtn.type='submit';
  if(item)opts.append(pill('Удалить',()=>{P.pins.splice(i,1);save();preferences();close()},'pill red'));
  opts.append(saveBtn);form.append(name,url,opts);panel.append(form);
  form.onsubmit=e=>{e.preventDefault();send('pin',url.value)};focus(name);
+ material.open(changing);
 }
 function bookmark(){
  if(S.incognito){toast('Закладки из инкогнито не сохраняются');return}
@@ -198,13 +240,13 @@ function settings(){
 }
 function about(){
  if(isWebView){
-  panel.append(el('div','note','Luma 2.1 · Android System WebView '+webVersion),row('store','Встроенные дополнения',()=>show('store')),
+  panel.append(el('div','note','Luma 2.2 · Android System WebView '+webVersion),row('store','Встроенные дополнения',()=>show('store')),
    el('div','note','Для обновления движка обновите Android System WebView на телефоне. Приватные вкладки используют отдельный временный профиль.'),
    row('moon','Dark Reader · MIT',()=>send('newUrl','https://github.com/darkreader/darkreader/blob/main/LICENSE')),
    row('skip','Проект SponsorBlock',()=>send('newUrl','https://sponsor.ajay.app/')));
   return;
  }
- panel.append(el('div','note','Luma 2.1 для Android · GeckoView 162. Сайты открывает Gecko. Локальный интерфейс использует Android System WebView.'),
+ panel.append(el('div','note','Luma 2.2 для Android · GeckoView 162. Сайты открывает Gecko. Локальный интерфейс использует Android System WebView.'),
    row('globe','Исходный код GeckoView',()=>send('newUrl','https://hg.mozilla.org/releases/mozilla-release/rev/fdd738b6e67272b321ff9d63b5fe032badd32d90')),
    row('info','Mozilla Public License 2.0',()=>send('newUrl','https://www.mozilla.org/MPL/2.0/')),
    el('div','note','Расширения устанавливаются по запросу из Mozilla Add-ons. Для обновления движка установите новую версию Luma. В приватных вкладках расширения отключены.'));
@@ -214,19 +256,11 @@ for(const id of ['menu','engines','settings','tabs'])$(id).onclick=()=>show(id);
 $('home').onclick=()=>send('home');$('back').onclick=()=>send('back');$('plus').onclick=()=>send('new');
 $('refresh').onclick=()=>send(S.progress<100?'stop':'reload');$('star').onclick=bookmark;$('retry').onclick=()=>send('reload');
 $('close').onclick=()=>close();$('modal').onclick=e=>{if(e.target===$('modal'))close()};
-let x=0,y=0;
-$('dock').addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
-$('dock').addEventListener('touchend',e=>{
- const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
- if(Math.abs(dx)>50&&Math.abs(dy)<40&&S.tabs.length>1){
-  if(e.cancelable)e.preventDefault();
-  const i=S.tabs.findIndex(t=>t.id===S.id);send('switch','',S.tabs[(i+(dx<0?1:-1)+S.tabs.length)%S.tabs.length].id);
- }
-},{passive:false});
-document.addEventListener('pointerdown',e=>{
- const n=e.target.closest('.glass');if(!n)return;
- const r=n.getBoundingClientRect();n.style.setProperty('--x',e.clientX-r.left+'px');n.style.setProperty('--y',e.clientY-r.top+'px');
-});
+material.gestures(()=>S.tabs.length>1&&!layer,direction=>{
+ const i=S.tabs.findIndex(t=>t.id===S.id);
+ send('switch','',S.tabs[(i+direction+S.tabs.length)%S.tabs.length].id);
+},()=>close());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&layer)close()});
 function receive(m){
  switch(m.type){
   case 'store':case 'pair':featureEvent(m);break;
@@ -260,8 +294,7 @@ window.addEventListener('message',e=>{
  port=e.ports[0];port.onmessage=ev=>receive(JSON.parse(ev.data));send('ready');
 });
 preferences();
-
-
+material.reveal($('start'),material.transform(0,10));
 
 // The store and pairing sheet run only in the trusted local interface.
 const phone=!!$('dock'), pane=$('inside');
@@ -429,4 +462,3 @@ function featureSheet(k){
 const badge=el('div','privateHint','Инкогнито');
 badge.prepend(icon('secret'));$('start').append(badge);
 $('store').onclick=()=>show('store');
-

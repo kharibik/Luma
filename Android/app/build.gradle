@@ -9,8 +9,8 @@ android {
         applicationId 'io.luma.glass'
         minSdk 33
         targetSdk 37
-        versionCode 4
-        versionName '2.1'
+        versionCode 5
+        versionName '2.2'
     }
     flavorDimensions += 'engine'
     productFlavors {
@@ -34,3 +34,20 @@ dependencies {
 }
 
 
+
+// Keep the app's local resource names and both native web clients unchanged.
+def shellSource = file('src/main/assets')
+def runtime = rootProject.file('../Motion/runtime.js')
+def shellOutput = layout.buildDirectory.dir('generated/luma/assets')
+def bundleShell = tasks.register('bundleLumaShell', Sync) {
+    inputs.file(runtime)
+    inputs.files(file('src/main/assets/motion.js'), file('src/main/assets/app.js'))
+    from(shellSource) { exclude 'motion.js', 'app.js' }
+    into(shellOutput)
+    doLast {
+        def files = [runtime, new File(shellSource, 'motion.js'), new File(shellSource, 'app.js')]
+        new File(shellOutput.get().asFile, 'app.js').setText(files.collect { it.getText('UTF-8') }.join('\n;\n'), 'UTF-8')
+    }
+}
+android.sourceSets.main.assets.srcDirs = [shellOutput]
+tasks.named('preBuild').configure { dependsOn(bundleShell) }

@@ -13,7 +13,7 @@
 - **Dark Reader**. В вариант WebView включена JavaScript-библиотека Dark Reader. [Лицензия MIT и уведомление авторов](Android/app/src/webview/assets/DarkReader-LICENSE.txt).
 - **AndroidX, Kotlin, kotlinx.coroutines, JetBrains annotations, Guava, JSpecify, SnakeYAML и Gradle Wrapper**. См. [Apache License 2.0](docs/licenses/Apache-2.0.txt). Gradle Wrapper используется при сборке проекта.
 - **Google Play services**. Транзитивные зависимости GeckoView включают компоненты Google Play services. Применяются [условия Google](https://developers.google.com/android/guides/terms) и [условия Android SDK](https://developer.android.com/studio/terms).
-- Состав зависимостей времени выполнения для выпуска 2.1 приведён отдельно для [WebView](docs/licenses/webview.txt) и [GeckoView](docs/licenses/gecko.txt). В списки входят и транзитивные зависимости, разрешённые Gradle. Системный Android WebView поставляется отдельно.
+- Состав зависимостей времени выполнения для выпуска 2.2 приведён отдельно для [WebView](docs/licenses/webview.txt) и [GeckoView](docs/licenses/gecko.txt). В списки входят и транзитивные зависимости, разрешённые Gradle. Системный Android WebView поставляется отдельно.
 
 ## Расширения и сетевые службы
 

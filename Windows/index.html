@@ -10,11 +10,10 @@
 </head>
 <body>
 <div id="sky"></div><div id="shade"></div>
-<svg id="filters" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs></defs></svg>
 <header>
  <div id="strip">
   <button class="btn" id="listTabs" data-icon="chev" title="Открытые вкладки"></button>
-  <div id="tabs"></div>
+  <div id="tabs" role="tablist" aria-label="Вкладки"></div>
   <button class="btn" id="new" data-icon="plus" title="Новая вкладка (Ctrl+T)"></button>
   <div class="drag"></div>
   <div class="system">
@@ -43,25 +42,27 @@
 <main id="start">
  <div id="hero">
   <div id="clock"><time id="time"></time><div id="date"></div></div>
-  <form class="lens" id="searchbar">
-   <button type="button" id="provider" title="Выбрать поисковую систему"></button>
+  <div id="searchSlot">
+  <form id="searchbar">
+   <button type="button" id="provider" aria-controls="engines" aria-expanded="false" title="Выбрать поисковую систему"></button>
    <input id="query" aria-label="Поиск на стартовой странице" placeholder="Поиск в Google или введите адрес" autocomplete="off" spellcheck="false" maxlength="16000">
    <button id="go" title="Перейти" data-icon="right"></button>
   </form>
-  <div id="links"></div>
   <div id="engines" class="popover" hidden></div>
+  </div>
+  <div id="links"></div>
  </div>
  <footer>
   <div id="brand"><img src="mark.svg" alt="">Luma</div>
-  <button class="lens" id="customize"><span data-icon="sliders"></span>Настроить</button>
+  <button id="customize"><span data-icon="sliders"></span>Настроить</button>
  </footer>
 </main>
 <div id="veil" hidden></div>
-<aside id="panel" hidden>
- <div class="heading"><span id="panelIcon"></span><h2></h2><button class="btn" id="dismiss" data-icon="close" title="Закрыть панель (Esc)"></button></div>
+<aside id="panel" aria-labelledby="panelTitle" hidden>
+ <div class="heading"><span id="panelIcon"></span><h2 id="panelTitle"></h2><button class="btn" id="dismiss" data-icon="close" title="Закрыть панель (Esc)"></button></div>
  <div id="inside"></div>
 </aside>
-<div id="toast" hidden role="status"></div>
+<button id="toast" type="button" title="Скрыть уведомление" hidden><span role="status" aria-live="polite"></span><span aria-hidden="true">×</span></button>
 <div id="edges"></div>
 </body>
 </html>

@@ -39,10 +39,14 @@
   </nav>
  </div>
 </div>
-<div id="modal" hidden><section id="sheet" class="glass">
+<div id="modal" hidden><div id="scrim"></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
+ <div id="surface"></div>
+ <div id="handle">
  <div class="grip"></div>
  <div id="heading"><span id="sheetIcon"></span><h2 id="title"></h2><button id="close" class="bubble" aria-label="Закрыть" data-i="close"></button></div>
+ </div>
  <div id="inside"></div>
 </section></div>
-<div id="toast" hidden></div>
+<button id="toast" type="button" title="Скрыть уведомление" hidden><span role="status" aria-live="polite"></span><span aria-hidden="true">×</span></button>
 </body></html>

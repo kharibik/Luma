@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kharibik/Luma/releases/tag/v2.1"><b>Скачать</b></a> ·
+  <a href="https://github.com/kharibik/Luma/releases/tag/v2.2"><b>Скачать</b></a> ·
   <a href="#requirements">Требования</a> ·
   <a href="#sync">Обмен по Wi-Fi</a> ·
   <a href="#build">Сборка</a> ·
@@ -14,18 +14,24 @@
 
 На Windows у Luma интерфейс в стиле Fluent, на Android — динамические цвета Material 3, анимации и тематический значок. В обоих приложениях можно поставить свои обои, выбрать поисковик и настроить быстрые ссылки.
 
+### Что нового в [Luma 2.2](https://github.com/kharibik/Luma/releases/tag/v2.2)
+
+В Windows вкладки следуют за курсором при перетаскивании. На Android проведите по нижней панели, чтобы сменить вкладку, или потяните меню вниз за заголовок, чтобы закрыть его. Обе версии учитывают системную настройку сокращённого движения.
+
+**Видео интерфейса с тестовыми вкладками** · [Windows, 9 с](https://github.com/kharibik/Luma/releases/download/v2.2/Luma-Windows-2.2-preview.mp4) · [Android, 9 с](https://github.com/kharibik/Luma/releases/download/v2.2/Luma-Android-2.2-preview.mp4) · [Как устроены анимации](Motion/README.md)
+
 <a id="downloads"></a>
 ## Выберите сборку
 
 | Сборка | Размер | Как работает |
 | --- | ---: | --- |
-| [Windows 2.0 · x64](https://github.com/kharibik/Luma/releases/download/v2.1/Luma-Windows-2.0-x64.exe) | 3,5 МБ | Chromium через WebView2. Установка совместимых расширений Manifest V3 по ссылке из Chrome Web Store. |
-| [Android 2.1 · WebView](https://github.com/kharibik/Luma/releases/download/v2.1/Luma-Android-2.1-WebView.apk) | 7,0 МБ | Лёгкая версия на системном движке. Локальный фильтр рекламы, библиотека Dark Reader и пропуск спонсорских вставок по данным SponsorBlock. |
-| [Android 2.1 · GeckoView](https://github.com/kharibik/Luma/releases/download/v2.1/Luma-Android-2.1-GeckoView-arm64.apk) | 110,8 МБ | Встроенный движок Mozilla и совместимые расширения Firefox для Android. В каталоге есть uBlock Origin, Dark Reader и SponsorBlock. |
+| [Windows 2.2 · x64](https://github.com/kharibik/Luma/releases/download/v2.2/Luma-Windows-2.2-x64.exe) | 3,6 МБ | Chromium через WebView2. Установка совместимых расширений Manifest V3 по ссылке из Chrome Web Store. |
+| [Android 2.2 · WebView](https://github.com/kharibik/Luma/releases/download/v2.2/Luma-Android-2.2-WebView.apk) | 7,1 МБ | Лёгкая версия на системном движке. Локальный фильтр рекламы, библиотека Dark Reader и пропуск спонсорских вставок по данным SponsorBlock. |
+| [Android 2.2 · GeckoView](https://github.com/kharibik/Luma/releases/download/v2.2/Luma-Android-2.2-GeckoView-arm64.apk) | 110,8 МБ | Встроенный движок Mozilla и совместимые расширения Firefox для Android. В каталоге есть uBlock Origin, Dark Reader и SponsorBlock. |
 
-[Установка и проверка файлов](docs/downloads.md) · [Все файлы выпуска](https://github.com/kharibik/Luma/releases/tag/v2.1) · [Исходники ZIP](https://github.com/kharibik/Luma/releases/download/v2.1/Luma-source.zip)
+[Установка и проверка файлов](docs/downloads.md) · [Все файлы выпуска](https://github.com/kharibik/Luma/releases/tag/v2.2) · [Исходники ZIP](https://github.com/kharibik/Luma/releases/download/v2.2/Luma-source.zip)
 
-**Оба APK можно установить рядом.** GeckoView обновляет Luma 2.0 с той же подписью. WebView установится отдельно со своими вкладками, историей и настройками.
+**Оба APK можно установить рядом.** Для обновления с 2.1 скачайте тот же вариант, который установлен на телефоне. Название движка видно рядом с логотипом. У WebView и GeckoView отдельные вкладки, история и настройки.
 
 <p align="center">
   <img src="docs/images/windows.png" width="70%" alt="Стартовая страница Luma для Windows">
@@ -34,13 +40,13 @@
 </p>
 
 <details>
-<summary><b>Посмотреть расширения на каждой платформе</b></summary>
+<summary><b>Меню, вкладки и настройки</b></summary>
 
 | Windows | Android WebView | Android GeckoView |
 | :---: | :---: | :---: |
-| <img src="docs/images/windows-extensions.png" width="450" alt="Каталог WebView2"> | <img src="docs/images/webview-tools.png" width="170" alt="Встроенные дополнения"> | <img src="docs/images/geckoview-extensions.png" width="170" alt="Каталог Mozilla"> |
+| <img src="docs/images/windows-menu.png" width="450" alt="Меню Windows"> | <img src="docs/images/webview-tabs.png" width="170" alt="Переключение вкладок в WebView"> | <img src="docs/images/geckoview-settings.png" width="170" alt="Настройки GeckoView"> |
 
-Нажмите значок пазла. На ПК доступен uBlock Origin Lite. Полная версия uBlock Origin доступна в Android GeckoView. У Android WebView свой небольшой фильтр доменов. Список поддерживаемых API различается между движками. Прежде чем установить расширение, проверьте его права доступа к сайтам.
+Чтобы открыть дополнения, нажмите значок пазла. На ПК доступен uBlock Origin Lite. Полная версия uBlock Origin доступна в Android GeckoView. У Android WebView свой небольшой фильтр доменов. Список поддерживаемых API различается между движками. Прежде чем установить расширение, проверьте его права доступа к сайтам.
 
 </details>
 

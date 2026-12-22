@@ -23,6 +23,7 @@ $source = $parts | ForEach-Object { Get-Content -Raw -Encoding utf8 -LiteralPath
 [IO.File]::WriteAllText($bundle, ($source -join "`n;`n"), [Text.UTF8Encoding]::new($false))
 $flags += "/resource:$bundle,ui.js"
 foreach ($asset in 'index.html','style.css','lake.png','mark.svg','WebView2-LICENSE.txt','WebView2-NOTICE.txt') { $flags += "/resource:$asset,$asset" }
+$flags += '/resource:../Privacy/cookie-guard.js,cookie-guard.js'
 $flags += '/out:Luma.exe'
 & $compiler @flags Program.cs Browser.cs Pair.cs Store.cs
 if ($LASTEXITCODE) { throw 'Build failed' }

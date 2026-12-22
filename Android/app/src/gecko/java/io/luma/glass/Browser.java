@@ -33,6 +33,7 @@ public final class Browser extends Activity {
     private android.window.SplashScreenView launch;
     private boolean painted;
     private volatile boolean filtering;
+    private boolean cookieGuard;
     
     private ValueCallback<Uri[]> chooser;
     private String pending;
@@ -79,6 +80,7 @@ public final class Browser extends Activity {
         prefs=getSharedPreferences("Luma",MODE_PRIVATE);
         wall=new File(getFilesDir(),"backdrop.jpg");
         filtering=prefs.getBoolean("filter",true);
+        cookieGuard=prefs.getBoolean("cookieGuard",true);
         dark=prefs.getBoolean("dark",true);
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().setNavigationBarContrastEnforced(false);
@@ -206,7 +208,7 @@ public final class Browser extends Activity {
                 "shot",ownShots.containsKey(String.valueOf(t.id))));
         send(obj("type","state","id",a.id,"incognito",a.secret,"tabs",list,"url",a.url,"title",a.title,
             "home",a.home(),"progress",a.progress,"error",a.error,"canBack",!a.home()||tabs.size()>1,
-            "forward",!a.home()&&a.forward,"filter",filtering,"dark",dark));
+            "forward",!a.home()&&a.forward,"filter",filtering,"cookieGuard",cookieGuard,"dark",dark));
     }
     private void hideKeyboard(){getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);}
     private void focusEditor(){
@@ -292,6 +294,7 @@ public final class Browser extends Activity {
             case "pair":connect(v);break;
             case "ready":
                 ready=true;
+                runtime(); // Begin loading the built-in guard before the first site opens.
                 send(obj("type","init","engine","GeckoView","data",prefs.getString("data","{}"),"wall",wall.exists(),"accent",color(android.R.color.system_accent1_200),"ink",color(android.R.color.system_accent1_900),"base",color(android.R.color.system_neutral1_900),"tonal",color(android.R.color.system_accent2_800),"alt",color(android.R.color.system_accent3_200)));
                 layout();
                 if(active==null)newTab(pending);else publish();
@@ -326,6 +329,10 @@ public final class Browser extends Activity {
             case "stop":if(!active.home()){active.session.stop();active.progress=100;publish();}break;
             case "share":if(!active.home())startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
                   .setType("text/plain").putExtra(Intent.EXTRA_TEXT,active.url),"Поделиться ссылкой"));break;
+            case "cookieGuard":
+                cookieGuard=id==1;prefs.edit().putBoolean(cmd,cookieGuard).apply();
+                if(engine!=null)configureGuard();
+                publish();break;
             case "dark":case "filter":
                 if(cmd.equals("dark"))dark=id==1;else filtering=id==1;
                 prefs.edit().putBoolean(cmd,id==1).apply();
@@ -349,9 +356,27 @@ public final class Browser extends Activity {
     private String pendingExchange;
     private int scheme(){return dark?GeckoRuntimeSettings.COLOR_SCHEME_DARK:GeckoRuntimeSettings.COLOR_SCHEME_LIGHT;}
     private GeckoRuntime runtime(){
-        if(engine==null)engine=GeckoRuntime.create(getApplicationContext(),
-            new GeckoRuntimeSettings.Builder().preferredColorScheme(scheme()).build());
+        if(engine==null){
+            engine=GeckoRuntime.create(getApplicationContext(),
+                new GeckoRuntimeSettings.Builder().preferredColorScheme(scheme()).build());
+            configureGuard();
+        }
         return engine;
+    }
+    private void configureGuard(){
+        final WebExtensionController c=engine.getWebExtensionController();
+        c.ensureBuiltIn("resource://android/assets/cookie-guard/","cookie-guard@luma.invalid")
+         .accept(x->{
+            if(x==null || !alive)return;
+            if(x.metaData==null || x.metaData.enabled!=cookieGuard){
+                int source=WebExtensionController.EnableSource.USER;
+                (cookieGuard?c.enable(x,source):c.disable(x,source)).accept(
+                    item->publish(),this::guardFailed);
+            }
+         },this::guardFailed);
+    }
+    private void guardFailed(Throwable failure){
+        notice("GeckoView не смог настроить Cookie Guard");
     }
     private void connect(String info){
         if(exchanging)return;

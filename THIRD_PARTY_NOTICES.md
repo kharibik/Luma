@@ -4,6 +4,9 @@
 
 ## Windows
 
+- Вариант Gecko запускает установленный пользователем [Mozilla Firefox](https://www.mozilla.org/firefox/new/). Бинарные файлы Firefox распространяются Mozilla отдельно. Тема, новая вкладка и Cookie Guard входят в код Luma.
+- Для создания MSI используется [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm).
+
 - В выпуске используются библиотеки Microsoft Edge WebView2 SDK. См. [условия Microsoft](Windows/WebView2-LICENSE.txt) и [уведомления о стороннем коде](Windows/WebView2-NOTICE.txt). Среда WebView2 Runtime устанавливается отдельно.
 - .NET Framework и системные компоненты Windows предоставляются Microsoft.
 

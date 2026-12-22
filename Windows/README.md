@@ -1,6 +1,26 @@
-# Luma 2.2 для Windows x64
+# Luma 2.3 для Windows x64
 
-Для сборки сохраните папку [Motion](../Motion/README.md) рядом с папкой Windows. Она содержит общий модуль ввода и анимаций.
+[Скачать MSI или EXE](../docs/downloads.md#windows) · [Инструкция для Gecko](Gecko/README.md) · [Cookie Guard](../Privacy/README.md)
+
+Для каждого движка есть отдельный MSI с установкой для текущего пользователя. Обе сборки могут работать на одном ПК. Данные профилей при удалении сохраняются.
+
+## Сборка двух установщиков
+
+Сохраните структуру проекта с общими каталогами `Motion` и `Privacy`. Для MSI нужен [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) с WixUIExtension. Из каталога `Windows` выполните команды в PowerShell. Укажите свой путь к каталогу с candle.exe и light.exe.
+
+```powershell
+$windows = (Get-Location).Path
+& "$windows\build.ps1"
+& "$windows\Gecko\build.ps1"
+& "$windows\Installer\build.ps1" -Wix 'C:\Tools\wix314'
+Set-Location -LiteralPath $windows
+```
+
+Сценарии создадут `Windows/Luma.exe`, `Windows/Gecko/Luma-Gecko.exe` и оба MSI в `deps/installers`. Движки устанавливаются отдельно.
+
+## Windows WebView2
+
+Для сборки сохраните папки [Motion](../Motion/README.md) и [Privacy](../Privacy/README.md) рядом с папкой Windows. При включённом Cookie Guard действует строгая защита от отслеживания. Отключение в настройках возвращает сбалансированный режим.
 
 Запустите Luma.exe двойным щелчком. Установка и права администратора не нужны. Приложение использует .NET Framework 4.8 и установленный Microsoft Edge WebView2 Runtime. Проверено на Windows 11 x64. Встроенный Chromium предоставляется WebView2.
 

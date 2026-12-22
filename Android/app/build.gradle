@@ -9,8 +9,8 @@ android {
         applicationId 'io.luma.glass'
         minSdk 33
         targetSdk 37
-        versionCode 5
-        versionName '2.2'
+        versionCode 6
+        versionName '2.3'
     }
     flavorDimensions += 'engine'
     productFlavors {
@@ -43,6 +43,7 @@ def bundleShell = tasks.register('bundleLumaShell', Sync) {
     inputs.file(runtime)
     inputs.files(file('src/main/assets/motion.js'), file('src/main/assets/app.js'))
     from(shellSource) { exclude 'motion.js', 'app.js' }
+    from(rootProject.file('../Privacy')) { include 'manifest.json', 'cookie-guard.js'; into 'cookie-guard' }
     into(shellOutput)
     doLast {
         def files = [runtime, new File(shellSource, 'motion.js'), new File(shellSource, 'app.js')]

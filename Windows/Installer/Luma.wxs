@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Luma $(var.Engine)" Language="1049" Codepage="1251" Version="2.3.0"
+           Manufacturer="Luma contributors" UpgradeCode="$(var.Upgrade)">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"
+             Platform="x64" SummaryCodepage="1251" Description="Luma $(var.Engine) 2.3"/>
+    <MajorUpgrade DowngradeErrorMessage="Уже установлена более новая версия Luma $(var.Engine)."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="Luma.ico" SourceFile="$(var.Icon)"/>
+    <Property Id="ARPPRODUCTICON" Value="Luma.ico"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/kharibik/Luma"/>
+    <Condition Message="Для Luma нужна 64-разрядная Windows 10 или Windows 11.">Installed OR VersionNT64</Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="PROGRAMS" Name="Programs">
+          <Directory Id="APPDIR" Name="Luma $(var.Engine)">
+            <Component Id="Files" Guid="$(var.Component)" Win64="yes">
+              <File Id="App" Source="$(var.App)" Name="Luma-$(var.Engine).exe"/>
+              <File Id="Readme" Source="$(var.Readme)" Name="README.txt"/>
+              <File Id="License" Source="$(var.License)" Name="LICENSE.txt"/>
+              <RegistryValue Root="HKCU" Key="Software\Luma\$(var.Engine)" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
+              <Shortcut Id="Start" Directory="ProgramMenuFolder" Name="Luma $(var.Engine)" Target="[#App]" WorkingDirectory="APPDIR" Icon="Luma.ico" Description="$(var.Description)"/>
+              <Shortcut Id="Desktop" Directory="DesktopFolder" Name="Luma $(var.Engine)" Target="[#App]" WorkingDirectory="APPDIR" Icon="Luma.ico" Description="$(var.Description)"/>
+              <RemoveFolder Id="RemoveApp" Directory="APPDIR" On="uninstall"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="DesktopFolder"/>
+    </Directory>
+    <Feature Id="Browser" Title="Luma $(var.Engine)" Level="1"><ComponentRef Id="Files"/></Feature>
+    <UI>
+      <UIRef Id="WixUI_InstallDir"/>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="9">NOT Installed</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="9">1</Publish>
+    </UI>
+    <Property Id="WIXUI_INSTALLDIR" Value="APPDIR"/>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="$(var.Description)"/>
+  </Product>
+</Wix>

@@ -11,7 +11,8 @@ body:
       label: Вариант Luma
       multiple: true
       options:
-        - Windows
+        - Windows WebView2
+        - Windows Gecko
         - Android WebView
         - Android GeckoView
     validations:
@@ -20,7 +21,7 @@ body:
     id: versions
     attributes:
       label: Версии Luma, ОС и движка
-      placeholder: Luma 2.2, Android 17, GeckoView 162
+      placeholder: Luma 2.3, Android 17, GeckoView 162
     validations:
       required: true
   - type: textarea

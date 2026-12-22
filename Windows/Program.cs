@@ -13,7 +13,7 @@ using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("Luma")]
 [assembly: AssemblyDescription("Luma Browser for Windows")]
 [assembly: AssemblyProduct("Luma")]
-[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
 
 static class Program {
     public static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LumaBrowser");
@@ -263,4 +263,3 @@ partial class Browser : Form {
         Command(action);
     }
 }
-

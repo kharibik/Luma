@@ -347,6 +347,16 @@ function transfers(){
   inside.append(entry(j.name,sub,icon('download'),null,btn(running?'close':'folder',running?'Отменить':'Открыть папку',()=>send(running?'cancel':'folder','',j.id))));
  }
 }
+let cookieGuard=true;
+function guardControl(){
+ const row=el('label','setting'),toggle=el('input');toggle.type='checkbox';toggle.checked=cookieGuard;
+ toggle.className='guard-toggle';toggle.setAttribute('aria-label','Cookie Guard');
+ toggle.onchange=()=>{cookieGuard=toggle.checked;send('cookieGuard','',cookieGuard?1:0);toast('Изменения применятся при загрузке страницы')};
+ row.append(el('strong','','Cookie Guard'),toggle);
+ const block=el('div','guard-box');
+ block.append(row,el('div','subtle','Отклоняет необязательные cookie при явном выборе и включает строгую защиту WebView2 от трекеров. Если сайт работает неверно, отключите и обновите страницу.'));
+ return block;
+}
 function settings(){
  const group=(title,control)=>{const label=el('label','setting');label.append(el('strong','',title),control);inside.append(label)};
  function option(title,key,slider=false){
@@ -358,13 +368,13 @@ function settings(){
  inside.replaceChildren();
  const choice=el('select');for(const key of Object.keys(engines))choice.add(new Option(key,key));choice.value=prefs.engine;
  choice.onchange=()=>{prefs.engine=choice.value;save('prefs',prefs);apply()};
- group('Поисковик',choice);inside.append(line());
+ group('Поисковик',choice);inside.append(line(),guardControl(),line());
  option('Плотность фона','glass',true);option('Затемнение фона','dark',true);
  option('Часы и дата','clock');option('Быстрые ссылки','links');
  inside.append(line(),row('pic','Выбрать свои обои','',()=>send('picture')));
  if(picture)option('Мои обои','custom');
  inside.append(row('reload','Сбросить оформление','',()=>{Object.assign(prefs,{glass:17,dark:8,clock:true,links:true,custom:false});save('prefs',prefs);apply();settings()}),
- line(),el('div','subtle','Luma 2.2  ·  WebView2 '+engineVersion));
+ line(),el('div','subtle','Luma 2.3  ·  WebView2 '+engineVersion));
 }
 function editPin(i){
  const item=pins[i];show('edit');
@@ -406,10 +416,11 @@ chrome.webview.addEventListener('message',e=>{
  switch(m.type){
   case 'store':case 'pair':featureEvent(m);break;
   case 'init':case 'window':
-   if(m.type==='init'){engineVersion=m.engine;picture=m.picture;apply()}
+   if(m.type==='init'){cookieGuard=m.cookieGuard!==false;engineVersion=m.engine;picture=m.picture;apply()}
    document.body.classList.toggle('max',m.maximized);
    $('maximize').replaceChildren(icon(m.maximized?'restore':'max'));
    $('maximize').title=m.maximized?'Восстановить':'Развернуть';break;
+  case 'guard':cookieGuard=m.enabled;document.querySelectorAll('.guard-toggle').forEach(n=>n.checked=cookieGuard);break;
   case 'state':update(m);break;
   case 'action':command(m.name);break;
   case 'toast':toast(m.text);break;
@@ -484,7 +495,7 @@ function renderStore(){
   from,actionButton('Установить по ссылке',add));
  pane.replaceChildren();
  if(storeStatus)pane.append(note(storeStatus));
- pane.append(list,section,note('Расширения работают в обычных вкладках. Для обновления переустановите расширение.'));
+ pane.append(guardControl(),line(),list,section,note('Расширения работают в обычных вкладках. Для обновления переустановите расширение.'));
  for(const b of pane.querySelectorAll('button'))b.disabled=storeBusy;
 }
 function clean(rows,limit){

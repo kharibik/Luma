@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новая вкладка · Luma</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="home.css">
+<script src="home.js" defer></script></head>
+<body>
+<header><img src="mark.svg" alt="" width="34"><b>Luma</b><span>Gecko</span>
+<button id="prefs" aria-controls="settings" aria-expanded="false">Настроить</button></header>
+<main>
+<time id="clock"></time><div id="date"></div>
+<form id="search">
+<select id="provider" aria-label="Поисковик"><option>Google</option><option>Яндекс</option><option>DuckDuckGo</option></select>
+<input type="text" autocomplete="off" id="query" placeholder="Поиск или адрес сайта" aria-label="Поиск или адрес сайта" required maxlength="6000">
+<button aria-label="Перейти">→</button></form>
+<nav id="links"></nav>
+</main>
+<footer><button id="privacy">Cookie Guard</button><a href="https://addons.mozilla.org/firefox/">Расширения Firefox ↗</a></footer>
+<dialog id="settings"><form method="dialog" class="row"><strong>Настройки Luma</strong><button aria-label="Закрыть">×</button></form>
+<label><input type="checkbox" id="guard">Cookie Guard</label>
+<p>Отклоняет необязательные cookie при явном выборе. На остальных сайтах баннер остаётся. Изменения действуют с новой загрузки страницы.</p>
+<label><input type="checkbox" id="showClock">Часы и дата</label>
+<h3>Быстрые ссылки</h3>
+<section id="pins"></section>
+<form id="add"><input required id="title" maxlength="24" placeholder="Название" aria-label="Название"><input required id="url" type="url" placeholder="https://…" aria-label="Адрес" maxlength="2000"><button>Добавить</button></form>
+<p>Luma 2.3 · отдельный профиль Firefox. Локальный WebDriver активен до закрытия браузера.</p>
+</dialog></body></html>

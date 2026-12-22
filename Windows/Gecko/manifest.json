@@ -1,0 +1,20 @@
+{
+  "manifest_version": 2,
+  "name": "Luma · Gecko",
+  "description": "Стартовая страница Luma, тема и Cookie Guard для отдельного профиля Gecko.",
+  "version": "2.3.0",
+  "browser_specific_settings": { "gecko": { "id": "gecko@luma.invalid" } },
+  "permissions": ["storage", "theme", "http://*/*", "https://*/*"],
+  "icons": { "48": "mark.svg" },
+  "chrome_url_overrides": { "newtab": "home.html" },
+  "browser_action": {
+    "default_icon": "mark.svg",
+    "default_title": "Luma · Cookie Guard",
+    "default_popup": "popup.html"
+  },
+  "background": { "scripts": ["start.js"] },
+  "content_scripts": [{
+    "matches": ["https://*/*","http://*/*"],
+    "js": ["cookie-guard.js"], "run_at": "document_end", "all_frames": false
+  }]
+}

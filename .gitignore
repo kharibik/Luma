@@ -56,3 +56,6 @@ Desktop.ini
 *.tar.gz
 *.tgz
 *.7z
+*.msi
+*.wixobj
+*.wixpdb

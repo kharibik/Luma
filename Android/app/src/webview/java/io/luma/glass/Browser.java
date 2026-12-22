@@ -35,6 +35,7 @@ public final class Browser extends Activity {
     private android.window.SplashScreenView launch;
     private boolean painted;
     private volatile boolean filtering;
+    private boolean cookieGuard;
     
     private ValueCallback<Uri[]> chooser;
     private String pending;
@@ -77,6 +78,7 @@ public final class Browser extends Activity {
         prefs=getSharedPreferences("Luma",MODE_PRIVATE);
         wall=new File(getFilesDir(),"backdrop.jpg");
         filtering=prefs.getBoolean("filter",true);
+        cookieGuard=prefs.getBoolean("cookieGuard",true);
         dark=prefs.getBoolean("dark",true);
         sponsor=prefs.getBoolean("sponsor",false);
         reader=prefs.getBoolean("reader",false);
@@ -208,7 +210,7 @@ public final class Browser extends Activity {
                 "shot",ownShots.containsKey(String.valueOf(t.id))));
         send(obj("type","state","id",a.id,"incognito",a.secret,"tabs",list,"url",a.url,"title",a.title,
             "home",a.home(),"progress",a.progress,"error",a.error,"canBack",!a.home()||tabs.size()>1,
-            "forward",!a.home()&&a.web.canGoForward(),"filter",filtering,"dark",dark,"reader",reader,"sponsor",sponsor));
+            "forward",!a.home()&&a.web.canGoForward(),"filter",filtering,"cookieGuard",cookieGuard,"dark",dark,"reader",reader,"sponsor",sponsor));
     }
     private void hideKeyboard(){getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);}
     private void focusEditor(){
@@ -333,6 +335,11 @@ public final class Browser extends Activity {
             case "stop":if(!active.home()){active.web.stopLoading();active.progress=100;publish();}break;
             case "share":if(!active.home())startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
                   .setType("text/plain").putExtra(Intent.EXTRA_TEXT,active.url),"Поделиться ссылкой"));break;
+            case "cookieGuard":
+                cookieGuard=id==1;prefs.edit().putBoolean(cmd,cookieGuard).apply();
+                if(!cookieGuard)for(Tab t:tabs)if(t.web!=null&&!t.home())
+                    t.web.evaluateJavascript("window.dispatchEvent(new Event('luma-cookie-stop'))",null);
+                publish();break;
             case "dark":case "filter":
                 if(cmd.equals("dark"))dark=id==1;else filtering=id==1;
                 prefs.edit().putBoolean(cmd,id==1).apply();
@@ -398,6 +405,16 @@ public final class Browser extends Activity {
             }
         }
         publish();
+    }
+    private String cookieScript;
+    private void runGuard(WebView view) {
+        if(!cookieGuard)return;
+        try{
+            if(cookieScript==null)try(InputStream src=getAssets().open("cookie-guard/cookie-guard.js")){
+                cookieScript=new String(src.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+            }
+            view.evaluateJavascript(cookieScript,null);
+        }catch(IOException failure){ notice("Cookie Guard недоступен"); }
     }
     private String darkScript;
     private void applyReader(Tab t){
@@ -503,6 +520,7 @@ public final class Browser extends Activity {
                 if(t.web!=view||!Navigation.web(u)||!u.equals(view.getUrl()))return;
                 t.url=u;t.progress=100;
                 if(t.error.isEmpty()){
+                    runGuard(view);
                     String title=clip(view.getTitle(),140);
                     if(title.length()>0)t.title=title;
                     if(!t.secret){

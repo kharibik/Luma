@@ -26,6 +26,21 @@ partial class Browser {
         public CoreWebView2DownloadOperation Op;
         public DateTime Last = DateTime.MinValue;
     }
+    readonly string guardDisabled=Path.Combine(Program.Root,"cookie-guard.off");
+    readonly string cookieScript=System.Text.Encoding.UTF8.GetString(Program.Resource("cookie-guard.js"));
+    bool CookieGuard {get {return !File.Exists(guardDisabled);}}
+    async void ApplyCookieGuard(Tab t, bool enabled) {
+        try {
+            if(t.Web==null)return;
+            t.Web.Profile.PreferredTrackingPreventionLevel=enabled ?
+                CoreWebView2TrackingPreventionLevel.Strict : CoreWebView2TrackingPreventionLevel.Balanced;
+            if(!enabled && Allowed(t.Url))await t.Web.ExecuteScriptAsync("window.dispatchEvent(new Event('luma-cookie-stop'))");
+        } catch(Exception) { if(Alive(t)) Toast("Не удалось изменить защиту от отслеживания"); }
+    }
+    async void GuardPage(Tab t) {
+        try { await t.Web.ExecuteScriptAsync(cookieScript); }
+        catch(Exception) { /* A navigation may have destroyed the document. */ }
+    }
     readonly List<Tab> tabs = new List<Tab>();
     readonly Stack<string> recent = new Stack<string>();
     readonly List<Transfer> downloads = new List<Transfer>();
@@ -113,6 +128,7 @@ partial class Browser {
             c.GotFocus += delegate { if (Alive(t) && active==t) Command("blur"); };
             var w = t.Web;
             w.Settings.IsWebMessageEnabled=false;
+            ApplyCookieGuard(t,CookieGuard);
             w.Settings.AreHostObjectsAllowed=false;
             w.Settings.IsPasswordAutosaveEnabled=false;
             w.Settings.IsGeneralAutofillEnabled=false;
@@ -147,6 +163,7 @@ partial class Browser {
                 }
                 t.Busy=false;
                 UpdateSource(t,false);
+                if (e.IsSuccess && !t.Home && Allowed(t.Url) && CookieGuard) GuardPage(t);
                 if (!t.Private && e.IsSuccess && !t.Home && Allowed(t.Url)) {
                     Send(new {type="visit",url=t.Url,title=t.Caption});
                 }
@@ -251,7 +268,7 @@ partial class Browser {
             ActionData m = json.Deserialize<ActionData>(e.WebMessageAsJson);
             if (m.cmd=="ready") {
                 ready=true;
-                Send(new { type="init", picture=File.Exists(wallpaper), engine=env.BrowserVersionString, maximized=IsZoomed(Handle) });
+                Send(new { type="init", cookieGuard=CookieGuard, picture=File.Exists(wallpaper), engine=env.BrowserVersionString, maximized=IsZoomed(Handle) });
                 if (active==null) { AddTab(start,true); start=null; }
                 else Publish();
                 return;
@@ -259,6 +276,13 @@ partial class Browser {
             if (!ready || active==null) return;
             var t=tabs.Find(tab=>tab.Id==m.id);
             switch (m.cmd) {
+                case "cookieGuard":
+                    try {
+                        if(m.id==1)File.Delete(guardDisabled);else File.WriteAllText(guardDisabled,"off");
+                        foreach(var page in tabs)ApplyCookieGuard(page,m.id==1);
+                        Send(new {type="guard",enabled=CookieGuard});
+                    } catch(IOException) { Send(new {type="guard",enabled=CookieGuard});Toast("Не удалось сохранить настройку"); }
+                    break;
                 case "open": Navigate(active,m.value); break;
                 case "private": AddTab(null,true,true); break;
                 case "pair": Pair(m.value); break;
@@ -389,5 +413,3 @@ partial class Browser {
         }));
     }
 }
-
-

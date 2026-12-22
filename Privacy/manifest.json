@@ -1,0 +1,13 @@
+{
+  "manifest_version": 2,
+  "name": "Luma Cookie Guard",
+  "description": "Отклоняет необязательные cookie, когда баннер предлагает явный отказ.",
+  "version": "2.3.0",
+  "browser_specific_settings": { "gecko": { "id": "cookie-guard@luma.invalid" } },
+  "content_scripts": [{
+    "matches": ["https://*/*", "http://*/*"],
+    "js": ["cookie-guard.js"],
+    "run_at": "document_end",
+    "all_frames": false
+  }]
+}

@@ -230,6 +230,7 @@ function settings(){
  panel.append(row('search','Поисковик',()=>show('engines'),P.engine),hr());
  if(isWebView)panel.append(row('store','Встроенные дополнения',()=>show('store')));
  else opt('filter','Защита от трекеров',false,true);
+ panel.append(guardControl());
  opt('dark',isWebView?'Тёмная тема WebView':'Тёмные страницы',false,true);
  panel.append(el('div','note',isWebView?'При включении Dark Reader он заменяет системное затемнение сайтов в обычных вкладках.':'Gecko блокирует известные трекеры. Вид тёмных страниц зависит от сайта.'),hr());
  opt('glass','Плотность фона',true);opt('dim','Затемнение фона',true);
@@ -240,13 +241,13 @@ function settings(){
 }
 function about(){
  if(isWebView){
-  panel.append(el('div','note','Luma 2.2 · Android System WebView '+webVersion),row('store','Встроенные дополнения',()=>show('store')),
+  panel.append(el('div','note','Luma 2.3 · Android System WebView '+webVersion),row('store','Встроенные дополнения',()=>show('store')),
    el('div','note','Для обновления движка обновите Android System WebView на телефоне. Приватные вкладки используют отдельный временный профиль.'),
    row('moon','Dark Reader · MIT',()=>send('newUrl','https://github.com/darkreader/darkreader/blob/main/LICENSE')),
    row('skip','Проект SponsorBlock',()=>send('newUrl','https://sponsor.ajay.app/')));
   return;
  }
- panel.append(el('div','note','Luma 2.2 для Android · GeckoView 162. Сайты открывает Gecko. Локальный интерфейс использует Android System WebView.'),
+ panel.append(el('div','note','Luma 2.3 для Android · GeckoView 162. Сайты открывает Gecko. Локальный интерфейс использует Android System WebView.'),
    row('globe','Исходный код GeckoView',()=>send('newUrl','https://hg.mozilla.org/releases/mozilla-release/rev/fdd738b6e67272b321ff9d63b5fe032badd32d90')),
    row('info','Mozilla Public License 2.0',()=>send('newUrl','https://www.mozilla.org/MPL/2.0/')),
    el('div','note','Расширения устанавливаются по запросу из Mozilla Add-ons. Для обновления движка установите новую версию Luma. В приватных вкладках расширения отключены.'));
@@ -357,7 +358,7 @@ function renderStore(){
   from,actionButton('Установить по ссылке',add));
  pane.replaceChildren();
  if(storeStatus)pane.append(note(storeStatus));
- pane.append(list,section,note('Расширения работают в обычных вкладках. Для обновления переустановите расширение.'));
+ pane.append(guardControl(),hr(),list,section,note('Расширения работают в обычных вкладках. Для обновления переустановите расширение.'));
  for(const b of pane.querySelectorAll('button'))b.disabled=storeBusy;
 }
 function clean(rows,limit){
@@ -434,6 +435,18 @@ function featureEvent(m){
   renderPair();if(visible()!=='sync'&&pairState.status)toast(pairState.status);
  }
 }
+function guardControl(){
+ const card=el('label','addon'),head=el('div','addonHead'),control=el('input'),symbol=el('span','symbol guard');
+ symbol.append(icon('shield'));control.type='checkbox';control.checked=S.cookieGuard!==false;
+ control.setAttribute('aria-label','Cookie Guard');
+ control.onchange=()=>{
+  S.cookieGuard=control.checked;send('cookieGuard','',control.checked?1:0);
+  toast('Изменения применятся при загрузке страницы');
+ };
+ head.append(symbol,el('strong','','Cookie Guard'),control);
+ card.append(head,el('div','toolText','Отклоняет необязательные cookie, если на баннере есть явная кнопка отказа. Иначе оставляет выбор вам.'));
+ const group=el('div','catalog localTools');group.append(card);return group;
+}
 function showTools(){
  const area=el('div','catalog localTools');
  const tools=[
@@ -452,7 +465,7 @@ function showTools(){
   logo.append(icon(glyph));head.append(logo,title,toggle);
   card.append(head,el('div','toolText',detail));area.append(card);
  }
- panel.append(area,el('div','note','Это встроенные функции WebView. В инкогнито Dark Reader и SponsorBlock отключены. Для расширений Firefox, включая uBlock Origin, откройте Luma GeckoView.'));
+ panel.append(guardControl(),hr(),area,el('div','note','Это встроенные функции WebView. В инкогнито Dark Reader и SponsorBlock отключены. Для расширений Firefox, включая uBlock Origin, откройте Luma GeckoView.'));
 }
 function featureSheet(k){
  if(k==='store'&&isWebView){showTools();return}
